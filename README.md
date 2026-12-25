@@ -46,10 +46,12 @@ npm run dev
 ### 2. ربط Vercel Blob (إلزامي)
 
 1. من لوحة Vercel افتح المشروع ثم **Storage** → **Create** → **Blob**.
-2. اختر اسماً للمتجر واضغط **Create**، ثم **Connect Project** واختر المشروع.
-3. افتح **Settings → Environment Variables** وتأكد أن `BLOB_READ_WRITE_TOKEN` أُضيف لكل البيئات (Production و Preview و Development).
+2. اختر اسماً للمتجر، واضبط **Access** على **Public** (وليس Private)، ثم اضغط **Create** واختر **Connect Project** للمشروع.
+3. افتح **Settings → Environment Variables** وتأكد من وجود متغيرات المتجر لكل البيئات (Production و Preview و Development): `BLOB_STORE_ID` مع OIDC، أو `BLOB_READ_WRITE_TOKEN`.
+4. أعد النشر: **Deployments** → أحدث نشر → **Redeploy**.
 
-- على Vercel تُحفظ البيانات والصور في Blob فقط. بدون هذا الربط يفشل الحفظ برسالة `STORAGE_NOT_CONFIGURED`.
+- **مهم**: الوضع الافتراضي للمتجر الجديد هو **Private**، ولا يمكن تغييره بعد الإنشاء. هذا التطبيق يحتاج متجراً بوضع **Public** لأن الصور والبيانات تُقرأ بروابط مباشرة. إن ربطت متجراً بوضع Private تظهر رسالة «متجر Vercel Blob مربوط بوضع Private»: أنشئ متجراً جديداً بوضع Public، اربطه بالمشروع، افصل المتجر القديم، ثم أعد النشر.
+- على Vercel تُحفظ البيانات والصور في Blob فقط. بدون هذا الربط يفشل الحفظ برسالة «لم يتم ربط التخزين بعد».
 - مجلد `.data/` للتطوير المحلي فقط، ولا يُستخدم في الإنتاج.
 
 ### 3. متغيرات البيئة

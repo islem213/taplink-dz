@@ -54,9 +54,26 @@ function revalidateAll(slug: string) {
 
 function friendlyError(err: unknown, d: Dict): string {
   const msg = err instanceof Error ? err.message : "";
+  if (msg !== "STORAGE_NOT_CONFIGURED" && msg !== "UNSUPPORTED_IMAGE") {
+    console.error("Action error:", err);
+  }
   if (msg === "STORAGE_NOT_CONFIGURED") return d.acStorage;
   if (msg === "UNSUPPORTED_IMAGE") return d.acImageFormat;
-  console.error("Action error:", err);
+  const blob = msg.toLowerCase();
+  if (blob.includes("private store") || blob.includes("private access")) {
+    return d.acPrivateStore;
+  }
+  if (blob.includes("oidc is enabled for this project, but not for the")) {
+    return d.acOidc;
+  }
+  if (
+    blob.includes("no blob credentials") ||
+    blob.includes("access denied") ||
+    blob.includes("forbidden") ||
+    blob.includes("store not found")
+  ) {
+    return d.acBlobAuth;
+  }
   return d.acGeneric;
 }
 

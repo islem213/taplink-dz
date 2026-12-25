@@ -289,6 +289,12 @@ const ar = {
   acJobRequired: "الوظيفة أو المسمى المهني مطلوب.",
   acStorage:
     "لم يتم ربط التخزين بعد. أضف Vercel Blob إلى المشروع ثم أعد المحاولة.",
+  acPrivateStore:
+    "متجر Vercel Blob مربوط بوضع Private. يحتاج التطبيق إلى متجر بوضع Public. أنشئ متجر Blob جديداً واختر Access: Public، ثم اربطه بالمشروع وأعد النشر.",
+  acOidc:
+    "Vercel OIDC غير مفعّل لهذه البيئة. فعّل OIDC في إعدادات المشروع، أو أضف BLOB_READ_WRITE_TOKEN إلى متغيرات البيئة، ثم أعد النشر.",
+  acBlobAuth:
+    "تعذر الوصول إلى Vercel Blob. تأكد من ربط المتجر بالمشروع وأن BLOB_READ_WRITE_TOKEN أو BLOB_STORE_ID موجود في متغيرات البيئة، ثم أعد النشر.",
   acImageFormat: "صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WebP أو GIF أو AVIF.",
   acImageSize: "حجم الصورة أكبر من 4 ميجابايت. اختر صورة أصغر.",
   acGeneric: "تعذر حفظ البيانات حالياً. حاول مرة أخرى.",
@@ -570,6 +576,12 @@ const fr: typeof ar = {
   acJobRequired: "La fonction ou le métier est obligatoire.",
   acStorage:
     "Le stockage n'est pas configuré. Ajoutez Vercel Blob au projet puis réessayez.",
+  acPrivateStore:
+    "Le stockage Vercel Blob est en mode Private. L'application a besoin d'un stockage en mode Public. Créez un nouveau stockage Blob avec Access : Public, connectez-le au projet puis redéployez.",
+  acOidc:
+    "OIDC Vercel n'est pas activé pour cet environnement. Activez OIDC dans les paramètres du projet, ou ajoutez BLOB_READ_WRITE_TOKEN aux variables d'environnement, puis redéployez.",
+  acBlobAuth:
+    "Impossible d'accéder à Vercel Blob. Vérifiez que le stockage est connecté au projet et que BLOB_READ_WRITE_TOKEN ou BLOB_STORE_ID existe dans les variables d'environnement, puis redéployez.",
   acImageFormat: "Format d'image non supporté. Utilisez JPG, PNG, WebP, GIF ou AVIF.",
   acImageSize: "L'image dépasse 4 Mo. Choisissez une image plus petite.",
   acGeneric: "Impossible d'enregistrer les données. Réessayez.",
