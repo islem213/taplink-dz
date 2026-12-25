@@ -1,3 +1,5 @@
+import { waDigits } from "./format";
+
 /** Public base URL of the site, without a trailing slash. */
 export function siteOrigin(request: Request): string {
   const env = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "");
@@ -12,9 +14,48 @@ export function siteOrigin(request: Request): string {
   return `${proto}://${host}`;
 }
 
-/** WhatsApp number that receives NFC card orders from the homepage. */
+/** WhatsApp number that receives NFC card orders, or "" when not configured. */
 export function contactWhatsApp(): string {
-  const raw = process.env.NEXT_PUBLIC_CONTACT_WHATSAPP?.replace(/\D/g, "");
-  if (raw && raw.length >= 9) return raw;
-  return "213550123456";
+  const digits = waDigits(process.env.NEXT_PUBLIC_CONTACT_WHATSAPP ?? "");
+  return digits.length >= 9 ? digits : "";
+}
+
+const DEFAULT_DEMO_PROFILE = "https://taplink.ech7enli.com/islem";
+
+/** Public URL of the real example profile shown in the homepage demo. */
+export function demoProfileUrl(): string {
+  const env = process.env.NEXT_PUBLIC_DEMO_PROFILE_URL?.trim();
+  return env || DEFAULT_DEMO_PROFILE;
+}
+
+/**
+ * URL loaded inside the homepage phone frame.
+ * With the default profile we use the same-origin path (/islem) so the real
+ * profile can be framed on the live site; an explicit URL is used as-is.
+ */
+export function demoProfileEmbedUrl(): string {
+  const env = process.env.NEXT_PUBLIC_DEMO_PROFILE_URL?.trim();
+  return env || "/islem";
+}
+
+export type BrandSocial = {
+  key: "instagram" | "facebook" | "linkedin";
+  label: string;
+  href: string;
+};
+
+/** Optional TapLink DZ social profiles set with NEXT_PUBLIC_SOCIAL_* variables. */
+export function brandSocials(): BrandSocial[] {
+  const entries: [BrandSocial["key"], string, string | undefined][] = [
+    ["instagram", "Instagram", process.env.NEXT_PUBLIC_SOCIAL_INSTAGRAM],
+    ["facebook", "Facebook", process.env.NEXT_PUBLIC_SOCIAL_FACEBOOK],
+    ["linkedin", "LinkedIn", process.env.NEXT_PUBLIC_SOCIAL_LINKEDIN],
+  ];
+  const out: BrandSocial[] = [];
+  for (const [key, label, raw] of entries) {
+    const value = raw?.trim();
+    if (!value || !/^https?:\/\//i.test(value)) continue;
+    out.push({ key, label, href: value.slice(0, 400) });
+  }
+  return out;
 }

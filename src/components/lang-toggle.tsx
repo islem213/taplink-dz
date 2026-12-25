@@ -11,7 +11,7 @@ export default function LangToggle({ lang }: { lang: Lang }) {
   }
 
   const base =
-    "rounded-lg px-2.5 py-1.5 text-xs font-extrabold transition";
+    "rounded-lg px-2.5 py-1.5 text-xs font-extrabold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1";
   const active = "bg-slate-900 text-white shadow-sm";
   const idle = "text-slate-500 hover:bg-slate-100 hover:text-slate-800";
 
