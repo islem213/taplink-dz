@@ -6,8 +6,10 @@ import { getDict, type Dict, type DictKey, type Lang } from "@/lib/i18n";
 import {
   dailySeries,
   getStats,
+  SOURCE_KEYS,
   totalClicks,
   TRACK_TARGETS,
+  type SourceKey,
   type Stats,
   type TrackTarget,
 } from "@/lib/stats";
@@ -19,6 +21,12 @@ const TARGET_KEYS: Record<string, DictKey> = {
   location: "tloc",
   copy_link: "tcopy",
   share: "tshare",
+};
+
+const SOURCE_LABEL_KEYS: Record<SourceKey, DictKey> = {
+  nfc: "srcNfc",
+  qr: "srcQr",
+  link: "srcLink",
 };
 
 function dateFormat(lang: Lang) {
@@ -55,7 +63,14 @@ export default async function StatsCard({
 }) {
   const d = getDict(lang);
   const days = range === 30 ? 30 : 7;
-  let stats: Stats = { slug, views: 0, clicks: {}, days: {}, updatedAt: "" };
+  let stats: Stats = {
+    slug,
+    views: 0,
+    clicks: {},
+    sources: { nfc: 0, qr: 0, link: 0 },
+    days: {},
+    updatedAt: "",
+  };
   try {
     stats = await getStats(slug);
   } catch (err) {
@@ -122,6 +137,26 @@ export default async function StatsCard({
             </p>
           </div>
         ))}
+      </div>
+
+      {/* Traffic sources: NFC, QR, link */}
+      <div className="mt-5">
+        <h3 className="text-sm font-extrabold text-slate-800">{d.scSources}</h3>
+        <div className="mt-2 grid gap-3 sm:grid-cols-3">
+          {SOURCE_KEYS.map((key) => (
+            <div
+              key={key}
+              className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3"
+            >
+              <p className="text-[13px] font-bold text-slate-600">
+                {d[SOURCE_LABEL_KEYS[key]]}
+              </p>
+              <p className="text-lg font-extrabold leading-tight text-slate-900">
+                {stats.sources[key]}
+              </p>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Daily table */}

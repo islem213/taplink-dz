@@ -207,6 +207,35 @@ export async function deleteImage(url: string): Promise<void> {
   }
 }
 
+/** Writes a tiny file and reads it back. Throws on any storage failure. */
+export async function pingStorage(): Promise<void> {
+  const mode = storageMode();
+  const stamp = `${Date.now()}-${randomBytes(4).toString("hex")}`;
+  if (mode === "local") {
+    const dir = path.join(localRoot, "system");
+    await fs.mkdir(dir, { recursive: true });
+    const file = path.join(dir, "ping.json");
+    await fs.writeFile(file, JSON.stringify({ stamp }), "utf8");
+    const raw = await fs.readFile(file, "utf8");
+    if (JSON.parse(raw).stamp !== stamp) throw new Error("PING_MISMATCH");
+    return;
+  }
+  const blob = await put(`system/ping-${stamp}.json`, JSON.stringify({ stamp }), {
+    access: "public",
+    addRandomSuffix: false,
+    contentType: "application/json",
+    cacheControlMaxAge: 0,
+  });
+  try {
+    const res = await fetch(blob.url, { cache: "no-store" });
+    if (!res.ok) throw new Error("PING_READ_FAILED");
+    const data = (await res.json()) as { stamp?: string };
+    if (data?.stamp !== stamp) throw new Error("PING_MISMATCH");
+  } finally {
+    await del(blob.url).catch(() => {});
+  }
+}
+
 export async function readLocalUpload(
   name: string,
 ): Promise<{ data: Buffer; type: string } | null> {

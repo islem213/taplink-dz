@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { getClient } from "@/lib/clients";
+import { resolveRedirect } from "@/lib/redirects";
 import { siteOrigin } from "@/lib/site";
 import { paletteOf } from "@/lib/theme";
 
@@ -57,7 +58,13 @@ export async function GET(
 ) {
   const { slug } = await context.params;
   const client = await getClient(slug);
-  if (!client) return new Response("Not found", { status: 404 });
+  if (!client) {
+    const target = await resolveRedirect(slug).catch(() => null);
+    if (target) {
+      return Response.redirect(`${siteOrigin(request)}/api/og/${target}`, 307);
+    }
+    return new Response("Not found", { status: 404 });
+  }
 
   const palette = paletteOf(client.theme);
   const origin = siteOrigin(request);

@@ -344,7 +344,7 @@ const ar = {
     "رابط التعديل سري وثابت. أرسله للعميل فقط ليتمكن من تحديث صورته ومعلوماته بنفسه.",
   sbWa: "إرسال الروابط عبر واتساب",
   sbWaText:
-    "رابط صفحتك الشخصية:\n{page}\n\nرابط خاص لتحديث معلوماتك (احتفظ به سراً):\n{edit}",
+    "رابط صفحتك الشخصية:\n{page}\n\nرمز QR (PNG):\n{qr}\n\nرابط خاص لتحديث معلوماتك (احتفظ به سراً):\n{edit}",
   sbPreview: "معاينة الصفحة",
   sbQrAlt: "رمز QR لصفحة {slug}",
   sbQrDownload: "تحميل رمز QR (PNG)",
@@ -457,6 +457,112 @@ const ar = {
     "تم الاستيراد: {added} عميل جديد و{updated} عميل محدّث.{stats}{skipped}",
   acBackupStats: " واستُعيدت إحصائيات {n} صفحة.",
   acBackupSkipped: " تم تجاهل {n} سجل غير صالح.",
+
+  // Order form
+  ofSaved: "تم استلام طلبك وحفظه. سنتصل بك قريباً.",
+  ofSavedNote: "إذا لم يفتح واتساب، استعمل الأزرار التالية.",
+  ofOpenWa: "إرسال الطلب عبر واتساب",
+  ofCall: "اتصل بنا",
+  ofSaveFail: "تعذر حفظ الطلب. أرسله عبر واتساب أو اتصل بنا.",
+  ofSending: "جارٍ الإرسال...",
+
+  // Admin navigation
+  navOrders: "الطلبات",
+  navReports: "التقارير",
+
+  // Admin orders
+  aoMetaTitle: "طلبات البطاقات",
+  aoTitle: "طلبات البطاقات",
+  aoSub: "كل طلب يُرسل من الصفحة الرئيسية يُحفظ هنا.",
+  aoEmpty: "لا توجد طلبات بعد.",
+  aoNew: "جديد",
+  aoDone: "تمت المعالجة",
+  aoMarkDone: "تحديد كمعالجة",
+  aoMarkNew: "إرجاع كجديد",
+  aoDelete: "حذف",
+  aoDeleteConfirm: "حذف طلب «{name}» نهائياً؟",
+  aoWhatsApp: "واتساب",
+  aoCall: "اتصال",
+  aoCreate: "إنشاء صفحة",
+  aoCreateHint: "إنشاء صفحة عميل من هذا الطلب",
+  aoConverted: "الصفحة: {slug}",
+  aoCount: "{n} طلب جديد",
+  aoLoadError: "تعذر تحميل الطلبات.",
+  aoWaGreeting: "مرحباً {name}، بخصوص طلبك لبطاقة TapLink DZ:",
+
+  // Create page from order
+  npFromOrder: "تم ملء المعلومات من طلب {name}. أضف بقية البيانات ثم احفظ.",
+  aeCreatedFromOrder:
+    "تم إنشاء الصفحة من الطلب. أرسل للعميل رابط الصفحة ورابط التعديل ورمز QR من الأسفل.",
+
+  // Share box extras
+  sbSendClient: "إرسال إلى العميل عبر واتساب",
+  sbPack: "حزمة الطباعة وإعداد NFC",
+
+  // Setup pack
+  pkMetaTitle: "حزمة {slug}",
+  pkTitle: "حزمة إعداد البطاقة",
+  pkSub: "ورقة جاهزة للطباعة مع رمز QR وتعليمات كتابة شريحة NFC.",
+  pkPrint: "طباعة",
+  pkPageUrl: "رابط الصفحة",
+  pkNfcUrl: "الرابط الذي يُكتب على شريحة NFC",
+  pkQrTitle: "رمز QR للطباعة",
+  pkStepsTitle: "خطوات كتابة شريحة NFC",
+  pkStep1:
+    "افتح هذه الصفحة على هاتف Android يستعمل Chrome، مع تفعيل NFC.",
+  pkStep2: "اضغط زر «كتابة NFC» ثم قرّب البطاقة من أعلى الهاتف.",
+  pkStep3:
+    "إن لم يدعم المتصفح الكتابة، استعمل تطبيق NFC Tools واكتب الرابط الظاهر أعلاه.",
+  pkIphoneNote:
+    "على iPhone: استعمل تطبيق NFC Tools لكتابة الرابط إن كان مدعوماً.",
+  pkWriteBtn: "كتابة NFC",
+  pkWriting: "جارٍ الكتابة...",
+  pkWrote: "تمت كتابة الرابط على البطاقة بنجاح.",
+  pkWriteFail: "فشلت الكتابة. قرّب البطاقة أكثر وحاول مرة أخرى.",
+  pkNoNfc:
+    "هذا المتصفح لا يدعم الكتابة على NFC. استعمل Chrome على Android أو تطبيق NFC Tools.",
+  pkBack: "العودة إلى الصفحة",
+
+  // Search engines
+  cfNoindex: "إخفاء الصفحة من محركات البحث (Google)",
+  cfNoindexHint: "اتركه فارغاً لتظهر صفحتك في Google. علّمه لإخفائها.",
+
+  // Customer page map
+  llMapShow: "عرض الخريطة",
+
+  // Homepage proof
+  pfTitle: "لماذا يثق بنا المهنيون؟",
+  pfSub: "أعمال حقيقية وضمانات واضحة قبل الطلب.",
+  pfQuotesTitle: "آراء عملائنا",
+  pfVideoTitle: "شاهد البطاقة أثناء الاستعمال",
+  pfTapHint: "قرّب الهاتف من البطاقة، وتُفتح الصفحة فوراً.",
+  pfTapLabel: "لمسة واحدة",
+
+  // Reports
+  rpMetaTitle: "التقارير",
+  rpTitle: "تقارير واتساب",
+  rpSub: "أرسل للعميل ملخصاً بسيطاً لزيارات صفحته ونقراته.",
+  rpRange7: "تقرير أسبوعي (7 أيام)",
+  rpRange30: "تقرير شهري (30 يوماً)",
+  rpSend: "إرسال عبر واتساب",
+  rpNoWa: "لا يوجد رقم واتساب",
+  rpEmpty: "أنشئ صفحة أولاً لتظهر التقارير.",
+  rpLoadError: "تعذر تحميل التقارير.",
+  rpViews: "الزيارات",
+  rpClicks: "النقرات",
+  rpSources: "المصادر",
+  rpMsgHead:
+    "مرحباً {name}، هذا ملخص صفحتك على TapLink DZ لآخر {days} يوماً:",
+  rpMsgViews: "الزيارات: {n}",
+  rpMsgClicks: "النقرات على الأزرار: {n}",
+  rpMsgSources: "المصادر: NFC {nfc} · QR {qr} · رابط {link}",
+  rpMsgLink: "رابط صفحتك: {url}",
+
+  // Traffic sources
+  scSources: "مصادر الزيارات",
+  srcNfc: "NFC",
+  srcQr: "QR",
+  srcLink: "رابط ومشاركة",
 };
 
 const fr: typeof ar = {
@@ -786,7 +892,7 @@ const fr: typeof ar = {
     "Le lien de modification est secret et fixe. Envoyez-le seulement au client pour qu'il mette à jour sa photo et ses informations.",
   sbWa: "Envoyer les liens par WhatsApp",
   sbWaText:
-    "Lien de votre page personnelle :\n{page}\n\nLien privé pour modifier vos informations (gardez-le secret) :\n{edit}",
+    "Lien de votre page personnelle :\n{page}\n\nQR code (PNG) :\n{qr}\n\nLien privé pour modifier vos informations (gardez-le secret) :\n{edit}",
   sbPreview: "Aperçu de la page",
   sbQrAlt: "QR code de la page {slug}",
   sbQrDownload: "Télécharger le QR code (PNG)",
@@ -896,6 +1002,112 @@ const fr: typeof ar = {
     "Import terminé : {added} nouveau(x) client(s) et {updated} client(s) mis à jour.{stats}{skipped}",
   acBackupStats: " Statistiques restaurées pour {n} page(s).",
   acBackupSkipped: " {n} enregistrement(s) invalide(s) ignoré(s).",
+
+  // Order form
+  ofSaved: "Votre demande est enregistrée. Nous vous contacterons bientôt.",
+  ofSavedNote: "Si WhatsApp ne s'ouvre pas, utilisez les boutons ci-dessous.",
+  ofOpenWa: "Envoyer la demande sur WhatsApp",
+  ofCall: "Appelez-nous",
+  ofSaveFail: "Impossible d'enregistrer la demande. Envoyez-la sur WhatsApp ou appelez-nous.",
+  ofSending: "Envoi...",
+
+  // Admin navigation
+  navOrders: "Demandes",
+  navReports: "Rapports",
+
+  // Admin orders
+  aoMetaTitle: "Demandes de cartes",
+  aoTitle: "Demandes de cartes",
+  aoSub: "Chaque demande envoyée depuis la page d'accueil est enregistrée ici.",
+  aoEmpty: "Aucune demande pour le moment.",
+  aoNew: "Nouvelle",
+  aoDone: "Traitée",
+  aoMarkDone: "Marquer comme traitée",
+  aoMarkNew: "Marquer comme nouvelle",
+  aoDelete: "Supprimer",
+  aoDeleteConfirm: "Supprimer définitivement la demande de « {name} » ?",
+  aoWhatsApp: "WhatsApp",
+  aoCall: "Appeler",
+  aoCreate: "Créer la page",
+  aoCreateHint: "Créer une page client depuis cette demande",
+  aoConverted: "Page : {slug}",
+  aoCount: "{n} nouvelle(s) demande(s)",
+  aoLoadError: "Impossible de charger les demandes.",
+  aoWaGreeting: "Bonjour {name}, au sujet de votre demande de carte TapLink DZ :",
+
+  // Create page from order
+  npFromOrder: "Informations reprises de la demande de {name}. Complétez puis enregistrez.",
+  aeCreatedFromOrder:
+    "Page créée depuis la demande. Envoyez au client le lien, le lien de modification et le QR ci-dessous.",
+
+  // Share box extras
+  sbSendClient: "Envoyer au client sur WhatsApp",
+  sbPack: "Pack d'impression et configuration NFC",
+
+  // Setup pack
+  pkMetaTitle: "Pack {slug}",
+  pkTitle: "Pack de configuration de la carte",
+  pkSub: "Fiche prête à imprimer avec QR code et instructions d'écriture NFC.",
+  pkPrint: "Imprimer",
+  pkPageUrl: "Lien de la page",
+  pkNfcUrl: "Lien à écrire sur la puce NFC",
+  pkQrTitle: "QR code à imprimer",
+  pkStepsTitle: "Étapes pour écrire la puce NFC",
+  pkStep1:
+    "Ouvrez cette page sur un téléphone Android avec Chrome, NFC activé.",
+  pkStep2: "Appuyez sur « Écrire NFC » puis approchez la carte du haut du téléphone.",
+  pkStep3:
+    "Si le navigateur ne permet pas l'écriture, utilisez NFC Tools et écrivez le lien affiché ci-dessus.",
+  pkIphoneNote:
+    "Sur iPhone : utilisez NFC Tools pour écrire le lien si l'appareil le permet.",
+  pkWriteBtn: "Écrire NFC",
+  pkWriting: "Écriture...",
+  pkWrote: "Lien écrit sur la carte avec succès.",
+  pkWriteFail: "Échec de l'écriture. Rapprochez la carte et réessayez.",
+  pkNoNfc:
+    "Ce navigateur ne permet pas d'écrire en NFC. Utilisez Chrome sur Android ou NFC Tools.",
+  pkBack: "Retour à la page",
+
+  // Search engines
+  cfNoindex: "Masquer la page des moteurs de recherche (Google)",
+  cfNoindexHint: "Laissez décoché pour apparaître sur Google. Cochez pour masquer la page.",
+
+  // Customer page map
+  llMapShow: "Afficher la carte",
+
+  // Homepage proof
+  pfTitle: "Pourquoi les professionnels nous font confiance ?",
+  pfSub: "Des réalisations réelles et des garanties claires avant de commander.",
+  pfQuotesTitle: "Avis de nos clients",
+  pfVideoTitle: "Voyez la carte en action",
+  pfTapHint: "Approchez le téléphone : la page s'ouvre immédiatement.",
+  pfTapLabel: "Un seul geste",
+
+  // Reports
+  rpMetaTitle: "Rapports",
+  rpTitle: "Rapports WhatsApp",
+  rpSub: "Envoyez au client un résumé simple des visites et clics de sa page.",
+  rpRange7: "Rapport hebdomadaire (7 jours)",
+  rpRange30: "Rapport mensuel (30 jours)",
+  rpSend: "Envoyer sur WhatsApp",
+  rpNoWa: "Aucun numéro WhatsApp",
+  rpEmpty: "Créez d'abord une page pour voir les rapports.",
+  rpLoadError: "Impossible de charger les rapports.",
+  rpViews: "Visites",
+  rpClicks: "Clics",
+  rpSources: "Sources",
+  rpMsgHead:
+    "Bonjour {name}, voici le résumé de votre page TapLink DZ des {days} derniers jours :",
+  rpMsgViews: "Visites : {n}",
+  rpMsgClicks: "Clics sur les boutons : {n}",
+  rpMsgSources: "Sources : NFC {nfc} · QR {qr} · Lien {link}",
+  rpMsgLink: "Lien de votre page : {url}",
+
+  // Traffic sources
+  scSources: "Sources des visites",
+  srcNfc: "NFC",
+  srcQr: "QR",
+  srcLink: "Lien et partage",
 };
 
 export type Dict = typeof ar;

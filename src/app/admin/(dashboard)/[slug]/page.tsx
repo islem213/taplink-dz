@@ -14,7 +14,12 @@ export const dynamic = "force-dynamic";
 
 type Props = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ created?: string; renamed?: string; range?: string }>;
+  searchParams: Promise<{
+    created?: string;
+    renamed?: string;
+    range?: string;
+    order?: string;
+  }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -25,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function EditClientPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { created, renamed, range } = await searchParams;
+  const { created, renamed, range, order } = await searchParams;
   const lang = await getLang();
   const d = getDict(lang);
   const client = await getClient(slug);
@@ -44,7 +49,7 @@ export default async function EditClientPage({ params, searchParams }: Props) {
       {created === "1" && (
         <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
           <CheckIcon className="h-4 w-4 shrink-0" />
-          {d.aeCreated}
+          {order === "1" ? d.aeCreatedFromOrder : d.aeCreated}
         </div>
       )}
 
@@ -63,7 +68,12 @@ export default async function EditClientPage({ params, searchParams }: Props) {
         <DeleteButton slug={client.slug} name={client.name} lang={lang} />
       </div>
 
-      <ShareBox slug={client.slug} editToken={editTokenFor(client.slug)} lang={lang} />
+      <ShareBox
+        slug={client.slug}
+        editToken={editTokenFor(client.slug)}
+        whatsapp={client.whatsapp}
+        lang={lang}
+      />
 
       <StatsCard
         slug={client.slug}

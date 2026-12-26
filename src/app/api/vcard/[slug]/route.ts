@@ -1,5 +1,6 @@
 import { getClient } from "@/lib/clients";
 import { buildVCard } from "@/lib/vcard";
+import { resolveRedirect } from "@/lib/redirects";
 import { siteOrigin } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -11,6 +12,10 @@ export async function GET(
   const { slug } = await context.params;
   const client = await getClient(slug);
   if (!client) {
+    const target = await resolveRedirect(slug).catch(() => null);
+    if (target) {
+      return Response.redirect(`${siteOrigin(request)}/api/vcard/${target}`, 307);
+    }
     return new Response("Not found", { status: 404 });
   }
   const body = buildVCard(client, siteOrigin(request));

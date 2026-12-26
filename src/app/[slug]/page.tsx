@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { notFound } from "next/navigation";
+import Image from "next/image";
+import { notFound, redirect } from "next/navigation";
 import { getClient } from "@/lib/clients";
+import { resolveRedirect } from "@/lib/redirects";
 import { mapsEmbed, mapsLink, telLink, waLink } from "@/lib/format";
 import { dirOf, getDict } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
+import { requestOrigin } from "@/lib/site";
 import { paletteOf } from "@/lib/theme";
 import LangToggle from "@/components/lang-toggle";
+import LazyMap from "@/components/lazy-map";
 import PageViewTracker from "@/components/page-view-tracker";
 import ShareActions from "@/components/share-actions";
 import TrackedLink from "@/components/tracked-link";
@@ -36,10 +40,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
+    alternates: { canonical: `/${client.slug}` },
+    robots: client.noindex
+      ? { index: false, follow: true }
+      : { index: true, follow: true },
     openGraph: {
       title,
       description,
       type: "profile",
+      url: `/${client.slug}`,
       images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
     },
     twitter: {
@@ -59,13 +68,24 @@ type Social = {
   hover: string;
 };
 
+function absoluteUrl(value: string, origin: string): string {
+  if (/^https?:\/\//i.test(value)) return value;
+  return origin + (value.startsWith("/") ? value : "/" + value);
+}
+
 export default async function ClientLandingPage({ params }: Props) {
   const { slug } = await params;
   const [client, lang] = await Promise.all([getClient(slug), getLang()]);
-  if (!client) notFound();
+  if (!client) {
+    // A renamed page keeps old printed links and QR codes working.
+    const target = await resolveRedirect(slug).catch(() => null);
+    if (target && (await getClient(target))) redirect("/" + target);
+    notFound();
+  }
   const d = getDict(lang);
   const dir = dirOf(lang);
   const palette = paletteOf(client.theme);
+  const origin = await requestOrigin();
 
   const socials: Social[] = [];
   if (client.linkedin) {
@@ -98,6 +118,31 @@ export default async function ClientLandingPage({ params }: Props) {
   }
 
   const waMessage = client.waMessage || d.waDefaultMsg;
+  const pageUrl = `${origin}/${client.slug}`;
+  const sameAs = [client.linkedin, client.facebook, client.instagram].filter(
+    Boolean,
+  );
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    url: pageUrl,
+    mainEntity: {
+      "@type": "Person",
+      name: client.name,
+      url: pageUrl,
+      ...(client.jobTitle ? { jobTitle: client.jobTitle } : {}),
+      ...(client.bio ? { description: client.bio } : {}),
+      ...(client.avatarUrl
+        ? { image: absoluteUrl(client.avatarUrl, origin) }
+        : {}),
+      ...(client.phone ? { telephone: client.phone } : {}),
+      ...(client.location
+        ? { homeLocation: { "@type": "Place", name: client.location } }
+        : {}),
+      ...(sameAs.length > 0 ? { sameAs } : {}),
+    },
+  };
+  const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
 
   return (
     <main
@@ -105,6 +150,10 @@ export default async function ClientLandingPage({ params }: Props) {
       lang={lang}
       className="relative min-h-dvh overflow-hidden bg-[#f6f5f0] px-4 py-6 sm:py-12"
     >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd }}
+      />
       <PageViewTracker slug={client.slug} />
 
       {/* Decorative background in the page theme color */}
@@ -126,15 +175,16 @@ export default async function ClientLandingPage({ params }: Props) {
         </div>
 
         <article className="animate-fade-up overflow-hidden rounded-[32px] border border-white/80 bg-white/85 shadow-[0_30px_80px_-30px_rgba(13,110,99,0.35)] backdrop-blur-xl">
-          {/* Cover: uploaded image or theme gradient */}
+          {/* Cover: uploaded image or theme gradient. Fixed height keeps the space reserved. */}
           <div className="relative h-28 overflow-hidden">
             {client.coverUrl ? (
               <>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={client.coverUrl}
                   alt=""
-                  className="absolute inset-0 h-full w-full object-cover"
+                  fill
+                  sizes="(max-width: 520px) 100vw, 460px"
+                  className="object-cover"
                 />
                 <div
                   className="absolute inset-0 opacity-35"
@@ -169,10 +219,12 @@ export default async function ClientLandingPage({ params }: Props) {
               >
                 <div className="rounded-full bg-white p-1">
                   {client.avatarUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <Image
                       src={client.avatarUrl}
                       alt={client.name}
+                      width={112}
+                      height={112}
+                      sizes="112px"
                       className="h-28 w-28 rounded-full object-cover"
                     />
                   ) : (
@@ -298,7 +350,7 @@ export default async function ClientLandingPage({ params }: Props) {
               </TrackedLink>
             </div>
 
-            {/* Location */}
+            {/* Location: the map loads only after a tap. */}
             {client.location && (
               <div className="mt-7">
                 <div className="mb-2 flex items-center justify-between">
@@ -321,15 +373,11 @@ export default async function ClientLandingPage({ params }: Props) {
                     {d.openMaps}
                   </TrackedLink>
                 </div>
-                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
-                  <iframe
-                    title={d.mapTitle}
-                    src={mapsEmbed(client.location, lang)}
-                    className="h-44 w-full"
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  />
-                </div>
+                <LazyMap
+                  src={mapsEmbed(client.location, lang)}
+                  title={d.mapTitle}
+                  showLabel={d.llMapShow}
+                />
                 <p
                   dir="auto"
                   className="mt-2 text-center text-xs leading-5 text-slate-500"

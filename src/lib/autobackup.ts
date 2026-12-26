@@ -41,6 +41,35 @@ export async function createAutoBackup(): Promise<AutoBackupResult> {
   };
 }
 
+/** Saves the current data before a backup import, so the admin can undo it. */
+export async function createPreImportSnapshot(): Promise<void> {
+  const [clients, stats] = await Promise.all([listClients(), listStats()]);
+  const slugs = new Set(clients.map((c) => c.slug));
+  const backup = buildBackup(
+    clients,
+    stats.filter((s) => slugs.has(s.slug)),
+  );
+  await putJson("backups/pre-import", backup);
+}
+
+/** True when a pre-import copy exists in storage. */
+export async function hasPreImportSnapshot(): Promise<boolean> {
+  try {
+    return (await listKeys("backups/")).includes("pre-import");
+  } catch {
+    return false;
+  }
+}
+
+/** Pre-import copy, or null when none exists yet. */
+export async function lastPreImportSnapshot(): Promise<BackupFile | null> {
+  try {
+    return await getJson<BackupFile>("backups/pre-import");
+  } catch {
+    return null;
+  }
+}
+
 /** Latest automatic backup, or null when none exists yet. */
 export async function lastAutoBackup(): Promise<BackupFile | null> {
   try {

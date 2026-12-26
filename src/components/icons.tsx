@@ -341,3 +341,33 @@ export function CloseIcon(props: IconProps) {
     </Stroke>
   );
 }
+
+export function TruckIcon(props: IconProps) {
+  return (
+    <Stroke {...props}>
+      <path d="M3 6h11v10H3z" />
+      <path d="M14 9h4l3 3v4h-7z" />
+      <circle cx="7" cy="18" r="1.6" />
+      <circle cx="17" cy="18" r="1.6" />
+    </Stroke>
+  );
+}
+
+export function WalletIcon(props: IconProps) {
+  return (
+    <Stroke {...props}>
+      <rect x="3" y="6" width="18" height="13" rx="2" />
+      <path d="M3 10h18" />
+      <path d="M16 14.5h2" />
+    </Stroke>
+  );
+}
+
+export function ShieldIcon(props: IconProps) {
+  return (
+    <Stroke {...props}>
+      <path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z" />
+      <path d="M9 12l2 2 4-4" />
+    </Stroke>
+  );
+}

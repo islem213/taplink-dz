@@ -18,6 +18,8 @@ export type Client = {
   instagram: string;
   location: string;
   links: ClientLink[];
+  /** Hide the public page from search engines when true. */
+  noindex: boolean;
   createdAt: string;
   updatedAt: string;
 };

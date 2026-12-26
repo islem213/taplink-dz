@@ -5,7 +5,7 @@ import { themeOf } from "./theme";
 
 const BACKUP_VERSION = 3;
 export const BACKUP_APP = "taplink-dz";
-export const MAX_BACKUP_BYTES = 2 * 1024 * 1024;
+export { MAX_BACKUP_BYTES } from "./form";
 const MAX_BACKUP_CLIENTS = 1000;
 
 export type BackupFile = {
@@ -72,6 +72,7 @@ function toClient(raw: unknown, now: string): Client | null {
     instagram: normalizeSocial(str(row.instagram, 300), "https://www.instagram.com"),
     location: str(row.location, 300),
     links: normalizeLinks(row.links),
+    noindex: row.noindex === true,
     createdAt: isoOr(row.createdAt, now),
     updatedAt: isoOr(row.updatedAt, now),
   };

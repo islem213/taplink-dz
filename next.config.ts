@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  images: {
+    // Uploaded pictures live in Vercel Blob (or local /api/files in development).
+    remotePatterns: [{ protocol: "https", hostname: "**" }],
+  },
   turbopack: {
     root: process.cwd(),
   },

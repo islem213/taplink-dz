@@ -1,5 +1,5 @@
 type TrackPayload =
-  | { type: "view" }
+  | { type: "view"; source?: "nfc" | "qr" | "link" }
   | { type: "click"; target: string };
 
 /** Sends one small tracking event without waiting for a reply. */

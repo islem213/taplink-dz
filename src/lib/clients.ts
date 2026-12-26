@@ -92,6 +92,7 @@ function normalize(c: Partial<Client>): Client {
     instagram: c.instagram ?? "",
     location: c.location ?? "",
     links: normalizeLinks(c.links),
+    noindex: c.noindex === true,
     createdAt: c.createdAt ?? "",
     updatedAt: c.updatedAt ?? "",
   };

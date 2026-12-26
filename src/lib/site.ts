@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { waDigits } from "./format";
 
 /** Public base URL of the site, without a trailing slash. */
@@ -10,6 +11,30 @@ export function siteOrigin(request: Request): string {
     new URL(request.url).host;
   const proto =
     request.headers.get("x-forwarded-proto") ??
+    (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
+  return `${proto}://${host}`;
+}
+
+/**
+ * Base URL without env: Vercel production domain, else local development.
+ * Used by sitemap.xml and robots.txt.
+ */
+export function siteBaseUrl(): string {
+  const env = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "");
+  if (env) return env;
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (vercel) return `https://${vercel.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`;
+  return "http://localhost:3000";
+}
+
+/** Public base URL of the current request (server components and routes). */
+export async function requestOrigin(): Promise<string> {
+  const env = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "");
+  if (env) return env;
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
+  const proto =
+    h.get("x-forwarded-proto") ??
     (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
   return `${proto}://${host}`;
 }

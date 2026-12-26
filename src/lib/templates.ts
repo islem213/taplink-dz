@@ -17,8 +17,8 @@ export const TEMPLATES: Template[] = [
     label: { ar: "طبيب / عيادة", fr: "Médecin / Cabinet" },
     jobTitle: { ar: "طبيب عام", fr: "Médecin généraliste" },
     bio: {
-      ar: "أستقبل مرضاي في عيادتي بعنابة. للحجز أو الاستفسار تواصلوا معي عبر واتساب أو الهاتف.",
-      fr: "Je reçois mes patients dans mon cabinet à Annaba. Pour un rendez-vous ou une question, contactez-moi par WhatsApp ou téléphone.",
+      ar: "أستقبل مرضاي في عيادتي. للحجز أو الاستفسار تواصلوا معي عبر واتساب أو الهاتف.",
+      fr: "Je reçois mes patients au cabinet. Pour un rendez-vous ou une question, contactez-moi par WhatsApp ou téléphone.",
     },
     theme: "blue",
     linkLabels: { ar: ["احجز موعداً", "الموقع"], fr: ["Prendre rendez-vous", "Localisation"] },
@@ -61,8 +61,8 @@ export const TEMPLATES: Template[] = [
     label: { ar: "عقارات", fr: "Immobilier" },
     jobTitle: { ar: "وكيل عقاري", fr: "Agent immobilier" },
     bio: {
-      ar: "أرافقكم في بيع وشراء وكراء العقارات بعنابة والضواحي. تواصلوا معي لعرض العقارات المتوفرة.",
-      fr: "Je vous accompagne dans la vente, l'achat et la location de biens à Annaba et ses environs.",
+      ar: "أرافقكم في بيع وشراء وكراء العقارات. تواصلوا معي لعرض العقارات المتوفرة.",
+      fr: "Je vous accompagne dans la vente, l'achat et la location de biens immobiliers.",
     },
     theme: "emerald",
     linkLabels: { ar: ["العقارات المتوفرة", "اطلب تقييماً"], fr: ["Biens disponibles", "Demander une estimation"] },

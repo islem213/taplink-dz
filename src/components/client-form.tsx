@@ -8,6 +8,7 @@ import { IMAGE_ACCEPT, MAX_IMAGE_BYTES, type FormState } from "@/lib/form";
 import { getDict, type DictKey, type Lang } from "@/lib/i18n";
 import { THEME_KEYS, THEMES, isThemeKey, type ThemeKey } from "@/lib/theme";
 import type { Template } from "@/lib/templates";
+import { shrinkImage } from "./image-shrink";
 import {
   CheckIcon,
   FacebookIcon,
@@ -41,9 +42,30 @@ type Props = {
   lang?: Lang;
   /** Suggested content shown on the create page. */
   templates?: Template[];
+  /** Values taken from a saved order request (create from order). */
+  prefill?: { name?: string; whatsapp?: string; phone?: string; location?: string };
+  /** Order request that created this page, marked as done after save. */
+  orderId?: string;
   cancelHref: string;
   submitLabel?: string;
 };
+
+const ALLOWED_TYPES = IMAGE_ACCEPT.split(",");
+const AVATAR_MAX_SIDE = 800;
+const COVER_MAX_SIDE = 1600;
+/** Target size after shrinking in the browser (well under the 4 MB limit). */
+const SHRINK_TARGET_BYTES = 1.2 * 1024 * 1024;
+
+/** Puts a new file into a file input so the form sends the shrunk image. */
+function putFileInInput(input: HTMLInputElement, file: File) {
+  try {
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    input.files = transfer.files;
+  } catch {
+    /* Keep the original file in the input. */
+  }
+}
 
 const THEME_LABEL_KEYS: Record<ThemeKey, DictKey> = {
   emerald: "themeEmerald",
@@ -62,6 +84,8 @@ export default function ClientForm({
   takenSlugs = [],
   lang = "ar",
   templates,
+  prefill,
+  orderId,
   cancelHref,
   submitLabel,
 }: Props) {
@@ -70,7 +94,9 @@ export default function ClientForm({
     saveClientAction,
     {},
   );
-  const [nameValue, setNameValue] = useState(initial?.name ?? "");
+  const [nameValue, setNameValue] = useState(
+    initial?.name ?? prefill?.name ?? "",
+  );
   const [slugValue, setSlugValue] = useState(
     mode === "edit" ? (initial?.slug ?? "") : "",
   );
@@ -116,36 +142,58 @@ export default function ClientForm({
   const currentAvatar = preview ?? (removeAvatar ? null : initial?.avatarUrl || null);
   const currentCover = coverPreview ?? (removeCover ? null : initial?.coverUrl || null);
 
-  function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    setFileError("");
+  async function handlePick(
+    event: React.ChangeEvent<HTMLInputElement>,
+    maxSide: number,
+    setError: (value: string) => void,
+    setShown: (value: string | null) => void,
+    onPicked: () => void,
+  ) {
+    const input = event.target;
+    const file = input.files?.[0];
+    setError("");
     if (!file) {
-      setPreview(null);
+      setShown(null);
       return;
     }
-    if (file.size > MAX_IMAGE_BYTES) {
-      setFileError(d.acImageSize);
-      event.target.value = "";
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      setError(d.acImageFormat);
+      input.value = "";
+      setShown(null);
       return;
     }
-    setRemoveAvatar(false);
-    setPreview(URL.createObjectURL(file));
+    onPicked();
+    setShown(URL.createObjectURL(file));
+    try {
+      const next = await shrinkImage(file, maxSide, SHRINK_TARGET_BYTES);
+      if (next !== file) {
+        putFileInInput(input, next);
+        setShown(URL.createObjectURL(next));
+      }
+      if (next.size > MAX_IMAGE_BYTES) {
+        setError(d.acImageSize);
+        setShown(null);
+        input.value = "";
+      }
+    } catch {
+      if (file.size > MAX_IMAGE_BYTES) {
+        setError(d.acImageSize);
+        setShown(null);
+        input.value = "";
+      }
+    }
+  }
+
+  function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
+    void handlePick(event, AVATAR_MAX_SIDE, setFileError, setPreview, () =>
+      setRemoveAvatar(false),
+    );
   }
 
   function handleCover(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    setCoverError("");
-    if (!file) {
-      setCoverPreview(null);
-      return;
-    }
-    if (file.size > MAX_IMAGE_BYTES) {
-      setCoverError(d.acImageSize);
-      event.target.value = "";
-      return;
-    }
-    setRemoveCover(false);
-    setCoverPreview(URL.createObjectURL(file));
+    void handlePick(event, COVER_MAX_SIDE, setCoverError, setCoverPreview, () =>
+      setRemoveCover(false),
+    );
   }
 
   function clearAvatar() {
@@ -233,6 +281,7 @@ export default function ClientForm({
         <input type="hidden" name="originalSlug" value={initial.slug} />
       )}
       {token && <input type="hidden" name="token" value={token} />}
+      {orderId && <input type="hidden" name="orderId" value={orderId} />}
 
       {/* Templates (create only) */}
       {mode === "create" && templates && templates.length > 0 && (
@@ -522,6 +571,24 @@ export default function ClientForm({
             )}
           </div>
         )}
+
+        <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
+          <label className="flex items-start gap-2.5 text-sm font-bold text-slate-700">
+            <input
+              type="checkbox"
+              name="noindex"
+              value="1"
+              defaultChecked={initial?.noindex ?? false}
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-emerald-600"
+            />
+            <span>
+              {d.cfNoindex}
+              <span className="mt-1 block text-xs font-medium leading-5 text-slate-500">
+                {d.cfNoindexHint}
+              </span>
+            </span>
+          </label>
+        </div>
       </section>
 
       {/* Contact */}
@@ -540,7 +607,7 @@ export default function ClientForm({
               dir="ltr"
               inputMode="tel"
               maxLength={40}
-              defaultValue={initial?.whatsapp}
+              defaultValue={initial?.whatsapp ?? prefill?.whatsapp}
               placeholder="213550123456"
               className={`${inputClass} text-left`}
             />
@@ -558,7 +625,7 @@ export default function ClientForm({
               dir="ltr"
               inputMode="tel"
               maxLength={40}
-              defaultValue={initial?.phone}
+              defaultValue={initial?.phone ?? prefill?.phone}
               placeholder="+213550123456"
               className={`${inputClass} text-left`}
             />
@@ -734,7 +801,7 @@ export default function ClientForm({
             id="location"
             name="location"
             maxLength={300}
-            defaultValue={initial?.location}
+            defaultValue={initial?.location ?? prefill?.location}
             placeholder={d.cfLocationPh}
             className={inputClass}
           />

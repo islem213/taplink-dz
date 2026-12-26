@@ -1,6 +1,7 @@
 import QRCode from "qrcode";
 import { getClient } from "@/lib/clients";
 import { clientIp, hitLimit } from "@/lib/ratelimit";
+import { resolveRedirect } from "@/lib/redirects";
 import { siteOrigin } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +12,7 @@ export async function GET(
   request: Request,
   context: { params: Promise<{ slug: string }> },
 ) {
-  const limit = hitLimit(`qr:${clientIp(request.headers)}`, 60, 60 * 1000);
+  const limit = await hitLimit(`qr:${clientIp(request.headers)}`, 60, 60 * 1000);
   if (!limit.ok) {
     return new Response("Too many requests", {
       status: 429,
@@ -22,10 +23,15 @@ export async function GET(
   const { slug } = await context.params;
   const client = await getClient(slug);
   if (!client) {
+    const target = await resolveRedirect(slug).catch(() => null);
+    if (target) {
+      return Response.redirect(`${siteOrigin(request)}/api/qr/${target}`, 307);
+    }
     return new Response("Not found", { status: 404, headers: NOINDEX });
   }
 
-  const target = `${siteOrigin(request)}/${client.slug}`;
+  // src=qr lets the statistics split QR scans from NFC taps and shared links.
+  const target = `${siteOrigin(request)}/${client.slug}?src=qr`;
   const png = await QRCode.toBuffer(target, {
     type: "png",
     width: 1000,

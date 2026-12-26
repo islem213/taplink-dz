@@ -30,9 +30,22 @@ import {
 import { MAX_IMAGE_BYTES, type FormState } from "@/lib/form";
 import { getDict, isLang, type Dict, type Lang } from "@/lib/i18n";
 import { clientIp, clearLimit, hitLimit } from "@/lib/ratelimit";
+import {
+  clearRedirect,
+  removeRedirectsTo,
+  saveRedirect,
+} from "@/lib/redirects";
+import { checkStorageWrite } from "@/lib/system-check";
+import { createPreImportSnapshot } from "@/lib/autobackup";
 import { IMAGE_TYPES, deleteImage, putImage } from "@/lib/storage";
 import { removeStats, renameStats, saveStats } from "@/lib/stats";
 import { MAX_BACKUP_BYTES, parseBackup } from "@/lib/backup";
+import {
+  getOrder,
+  isValidOrderId,
+  removeOrder,
+  updateOrder,
+} from "@/lib/orders";
 import { themeOf } from "@/lib/theme";
 
 function field(fd: FormData, name: string, max = 500): string {
@@ -124,6 +137,7 @@ export async function saveClientAction(
 
   let created = false;
   let renamedFrom = "";
+  let convertedOrder = false;
   try {
     const source = sourceSlugFor(admin, slug, fd, mode);
     if (source.invalid) return { error: d.acNotFound };
@@ -182,6 +196,7 @@ export async function saveClientAction(
       instagram: normalizeSocial(field(fd, "instagram", 300), "https://www.instagram.com"),
       location: field(fd, "location", 300),
       links: parseLinks(fd),
+      noindex: field(fd, "noindex", 2) === "1",
       createdAt: existing?.createdAt || now,
       updatedAt: now,
     };
@@ -190,16 +205,44 @@ export async function saveClientAction(
     if (changingSlug) {
       await removeClient(oldSlug);
       await renameStats(oldSlug, slug).catch(() => {});
+      await saveRedirect(oldSlug, slug).catch((err) => {
+        console.error("Redirect save error:", err);
+      });
       renamedFrom = oldSlug;
       revalidateAll(oldSlug);
     }
+    if (mode === "create") {
+      await clearRedirect(slug).catch((err) => {
+        console.error("Redirect clear error:", err);
+      });
+    }
     created = mode === "create";
+    if (created) {
+      const orderId = field(fd, "orderId", 60);
+      if (isValidOrderId(orderId)) {
+        const order = await getOrder(orderId).catch(() => null);
+        if (order) {
+          const updated = await updateOrder(orderId, {
+            status: "done",
+            clientSlug: slug,
+          }).catch((err) => {
+            console.error("Order update error:", err);
+            return null;
+          });
+          convertedOrder = Boolean(updated);
+        }
+      }
+    }
   } catch (err) {
     return { error: friendlyError(err, d) };
   }
 
   revalidateAll(slug);
-  if (created) redirect(`/admin/${slug}?created=1`);
+  if (created) {
+    redirect(
+      `/admin/${slug}?created=1${convertedOrder ? "&order=1" : ""}#share`,
+    );
+  }
   if (renamedFrom) redirect(`/admin/${slug}?renamed=1`);
   return { ok: true, message: d.saved };
 }
@@ -237,6 +280,10 @@ export async function importBackupAction(
   let statsRestored = 0;
   const savedSlugs = new Set<string>();
   try {
+    // Keep an undo copy of the current data before changing anything.
+    await createPreImportSnapshot().catch((err) => {
+      console.error("Pre-import snapshot error:", err);
+    });
     for (const client of parsed.clients) {
       const existing = await getClient(client.slug);
       const now = new Date().toISOString();
@@ -285,21 +332,70 @@ export async function loginAction(
   const d = getDict(langOf(fd));
   const ip = clientIp(await headers());
   const key = `login:${ip}`;
-  const limit = hitLimit(key, 5, 15 * 60 * 1000);
+  const limit = await hitLimit(key, 5, 15 * 60 * 1000);
   if (!limit.ok) {
     const min = Math.max(1, Math.ceil(limit.retryAfterSec / 60));
     return { error: d.lgLocked.replace("{min}", String(min)) };
   }
   const password = String(fd.get("password") ?? "");
   if (!checkPassword(password)) return { error: d.lgWrong };
-  clearLimit(key);
+  await clearLimit(key);
   await createAdminSession();
   redirect("/admin");
+}
+
+/** Writes a small test file to storage and reads it back (admin only). */
+export async function testStorageAction(
+  _prev: FormState,
+  fd: FormData,
+): Promise<FormState> {
+  const d = getDict(langOf(fd));
+  if (!(await isAdmin())) return { error: d.acUnauthorized };
+  try {
+    await checkStorageWrite();
+    return { ok: true, message: d.sysPingOk };
+  } catch (err) {
+    console.error("Storage test error:", err);
+    return { error: `${d.sysPingFail} ${friendlyError(err, d)}` };
+  }
 }
 
 export async function logoutAction(): Promise<void> {
   await destroyAdminSession();
   redirect("/admin/login");
+}
+
+/** Marks one order as done or new again (admin only). */
+export async function setOrderStatusAction(fd: FormData): Promise<void> {
+  if (!(await isAdmin())) redirect("/admin/login");
+  const id = field(fd, "id", 60);
+  const status = field(fd, "status", 10) === "done" ? "done" : "new";
+  if (isValidOrderId(id)) {
+    try {
+      await updateOrder(id, { status });
+      revalidatePath("/admin/orders");
+      revalidatePath("/admin");
+    } catch (err) {
+      console.error("Order status error:", err);
+    }
+  }
+  redirect("/admin/orders");
+}
+
+/** Deletes one saved order request (admin only). */
+export async function deleteOrderAction(fd: FormData): Promise<void> {
+  if (!(await isAdmin())) redirect("/admin/login");
+  const id = field(fd, "id", 60);
+  if (isValidOrderId(id)) {
+    try {
+      await removeOrder(id);
+      revalidatePath("/admin/orders");
+      revalidatePath("/admin");
+    } catch (err) {
+      console.error("Order delete error:", err);
+    }
+  }
+  redirect("/admin/orders");
 }
 
 export async function deleteClientAction(fd: FormData): Promise<void> {
@@ -312,6 +408,9 @@ export async function deleteClientAction(fd: FormData): Promise<void> {
       if (existing?.coverUrl) await deleteImage(existing.coverUrl).catch(() => {});
       await removeClient(slug);
       await removeStats(slug).catch(() => {});
+      await removeRedirectsTo(slug).catch((err) => {
+        console.error("Redirect cleanup error:", err);
+      });
       revalidatePath("/admin");
       revalidatePath("/" + slug);
     } catch (err) {

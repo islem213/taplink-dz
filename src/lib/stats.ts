@@ -17,12 +17,29 @@ export type FixedTarget = (typeof TRACK_TARGETS)[number];
 /** Fixed buttons plus custom links named "link:<index>". */
 export type TrackTarget = FixedTarget | `link:${number}`;
 
-export type DayStats = { views: number; clicks: number };
+/** Where a visit came from: NFC card, QR code, or a shared/direct link. */
+export const SOURCE_KEYS = ["nfc", "qr", "link"] as const;
+export type SourceKey = (typeof SOURCE_KEYS)[number];
+export type SourceCounts = Record<SourceKey, number>;
+
+export function isSourceKey(value: unknown): value is SourceKey {
+  return (
+    typeof value === "string" &&
+    (SOURCE_KEYS as readonly string[]).includes(value)
+  );
+}
+
+export function emptySources(): SourceCounts {
+  return { nfc: 0, qr: 0, link: 0 };
+}
+
+export type DayStats = { views: number; clicks: number; sources: SourceCounts };
 
 export type Stats = {
   slug: string;
   views: number;
   clicks: Partial<Record<TrackTarget, number>>;
+  sources: SourceCounts;
   /** Daily totals, keyed by Algeria date "YYYY-MM-DD" (GMT+1). */
   days: Record<string, DayStats>;
   updatedAt: string;
@@ -44,6 +61,16 @@ function count(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) && value > 0
     ? Math.floor(value)
     : 0;
+}
+
+function readSources(raw: unknown): SourceCounts {
+  const row =
+    raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  return {
+    nfc: count(row.nfc),
+    qr: count(row.qr),
+    link: count(row.link),
+  };
 }
 
 const DAY_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -81,18 +108,27 @@ export function normalizeStats(slug: string, raw: Partial<Stats> | null): Stats 
   if (rawDays && typeof rawDays === "object") {
     for (const [key, value] of Object.entries(rawDays)) {
       if (!DAY_KEY_RE.test(key) || !value || typeof value !== "object") continue;
-      const views = count((value as Partial<DayStats>).views);
-      const clicksCount = count((value as Partial<DayStats>).clicks);
-      if (views > 0 || clicksCount > 0) days[key] = { views, clicks: clicksCount };
+      const row = value as Partial<DayStats>;
+      const views = count(row.views);
+      const clicksCount = count(row.clicks);
+      const sources = readSources(row.sources);
+      if (views > 0 || clicksCount > 0 || hasSources(sources)) {
+        days[key] = { views, clicks: clicksCount, sources };
+      }
     }
   }
   return {
     slug,
     views: count(raw?.views),
     clicks,
+    sources: readSources(raw?.sources),
     days,
     updatedAt: raw?.updatedAt ?? "",
   };
+}
+
+export function hasSources(sources: SourceCounts): boolean {
+  return sources.nfc > 0 || sources.qr > 0 || sources.link > 0;
 }
 
 /** Drops daily entries older than KEEP_DAYS so a record stays small. */
@@ -116,6 +152,25 @@ export function dailySeries(
     out.push({ date, views: day?.views ?? 0, clicks: day?.clicks ?? 0 });
   }
   return out;
+}
+
+/** Visits, clicks and sources for the last `length` days. */
+export function periodTotals(
+  stats: Stats,
+  length: number,
+): { views: number; clicks: number; sources: SourceCounts } {
+  const sources = emptySources();
+  let views = 0;
+  let clicks = 0;
+  const today = dayKey();
+  for (let i = 0; i < length; i += 1) {
+    const day = stats.days[shiftDayKey(today, -i)];
+    if (!day) continue;
+    views += day.views;
+    clicks += day.clicks;
+    for (const key of SOURCE_KEYS) sources[key] += day.sources?.[key] ?? 0;
+  }
+  return { views, clicks, sources };
 }
 
 export function totalClicks(stats: Stats): number {
@@ -156,18 +211,21 @@ function bump(
   slug: string,
   kind: "view" | "click",
   target?: TrackTarget,
+  source: SourceKey = "link",
 ): Promise<void> {
   return serial(async () => {
     const stats = await getStats(slug);
     const today = dayKey();
     let day = stats.days[today];
     if (!day) {
-      day = { views: 0, clicks: 0 };
+      day = { views: 0, clicks: 0, sources: emptySources() };
       stats.days[today] = day;
     }
     if (kind === "view") {
       stats.views += 1;
       day.views += 1;
+      stats.sources[source] += 1;
+      day.sources[source] += 1;
     } else if (target) {
       stats.clicks[target] = (stats.clicks[target] ?? 0) + 1;
       day.clicks += 1;
@@ -178,8 +236,11 @@ function bump(
   });
 }
 
-export function recordView(slug: string): Promise<void> {
-  return bump(slug, "view");
+export function recordView(
+  slug: string,
+  source: SourceKey = "link",
+): Promise<void> {
+  return bump(slug, "view", undefined, source);
 }
 
 export function recordClick(slug: string, target: TrackTarget): Promise<void> {

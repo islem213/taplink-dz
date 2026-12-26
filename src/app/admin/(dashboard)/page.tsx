@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import AdminListControls from "@/components/admin-list-controls";
 import BackupBox from "@/components/backup-box";
+import SystemCheck, { type SystemRow } from "@/components/system-check";
 import {
   ChartIcon,
   ContactIcon,
@@ -14,12 +15,13 @@ import {
 } from "@/components/icons";
 import { btnGhostSm, btnPrimary, btnPrimarySm, cardClass } from "@/components/ui";
 import { usingDefaultPassword } from "@/lib/auth";
-import { lastAutoBackup } from "@/lib/autobackup";
+import { hasPreImportSnapshot, lastAutoBackup } from "@/lib/autobackup";
 import { listClients, type Client } from "@/lib/clients";
 import { formatDateTime } from "@/lib/format";
-import { fmt, getDict } from "@/lib/i18n";
+import { fmt, getDict, type Dict } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 import { listStats, totalClicks } from "@/lib/stats";
+import { systemReport } from "@/lib/system-check";
 
 export async function generateMetadata(): Promise<Metadata> {
   const d = getDict(await getLang());
@@ -62,6 +64,48 @@ function sortClients(
   return rows;
 }
 
+function systemRows(d: Dict): SystemRow[] {
+  const report = systemReport();
+  const rows: SystemRow[] = [
+    {
+      label: d.sysStorage,
+      value:
+        report.storage === "blob"
+          ? d.sysStorageBlob
+          : report.storage === "local"
+            ? d.sysStorageLocal
+            : d.sysStorageNone,
+      status: report.storage === "blob" ? "ok" : report.storage === "local" ? "warn" : "error",
+    },
+    {
+      label: d.sysPassword,
+      value: report.defaultPassword ? d.sysPasswordDefault : d.sysPasswordSet,
+      status: report.defaultPassword ? "warn" : "ok",
+    },
+    {
+      label: d.sysSecret,
+      value: report.sessionSecret ? d.sysSecretOk : d.sysSecretMissing,
+      status: report.sessionSecret ? "ok" : "warn",
+    },
+    {
+      label: d.sysSiteUrl,
+      value: report.siteUrl || d.sysSiteUrlMissing,
+      status: report.siteUrl ? "ok" : "warn",
+    },
+    {
+      label: d.sysCron,
+      value: report.cronSecret ? d.sysCronOk : d.sysCronMissing,
+      status: report.cronSecret ? "ok" : "warn",
+    },
+    {
+      label: d.sysLimit,
+      value: report.persistentLimit ? d.sysLimitRedis : d.sysLimitMemory,
+      status: report.persistentLimit ? "ok" : "warn",
+    },
+  ];
+  return rows;
+}
+
 function matches(client: Client, query: string): boolean {
   if (!query) return true;
   const needle = query.toLowerCase();
@@ -101,9 +145,11 @@ export default async function AdminHomePage({ searchParams }: Props) {
   }
 
   let autoBackupDate = "";
+  let preImportSnapshot = false;
   if (!loadError) {
     const last = await lastAutoBackup();
     if (last?.exportedAt) autoBackupDate = formatDateTime(last.exportedAt, lang);
+    preImportSnapshot = await hasPreImportSnapshot();
   }
 
   const total = clients.length;
@@ -283,7 +329,15 @@ export default async function AdminHomePage({ searchParams }: Props) {
         </>
       )}
 
-      {!loadError && <BackupBox lang={lang} lastBackupAt={autoBackupDate} />}
+      {!loadError && (
+        <BackupBox
+          lang={lang}
+          lastBackupAt={autoBackupDate}
+          hasSnapshot={preImportSnapshot}
+        />
+      )}
+
+      {!loadError && <SystemCheck lang={lang} rows={systemRows(d)} />}
     </div>
   );
 }

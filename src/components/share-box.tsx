@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { copyText } from "./clipboard";
 import { cardClass } from "./ui";
+import { waLink } from "@/lib/format";
 import { getDict, type Lang } from "@/lib/i18n";
 import {
   CheckIcon,
@@ -75,10 +76,13 @@ function UrlRow({
 export default function ShareBox({
   slug,
   editToken,
+  whatsapp = "",
   lang = "ar",
 }: {
   slug: string;
   editToken: string;
+  /** Client WhatsApp number: enables direct sending to the client. */
+  whatsapp?: string;
   lang?: Lang;
 }) {
   const d = getDict(lang);
@@ -93,9 +97,13 @@ export default function ShareBox({
   const editUrl = origin
     ? `${origin}/edit/${slug}?token=${editToken}`
     : `/edit/${slug}?token=${editToken}`;
-  const waShare = `https://wa.me/?text=${encodeURIComponent(
-    d.sbWaText.replace("{page}", pageUrl).replace("{edit}", editUrl),
-  )}`;
+  const qrUrl = origin ? `${origin}/api/qr/${slug}` : `/api/qr/${slug}`;
+  const message = d.sbWaText
+    .replace("{page}", pageUrl)
+    .replace("{qr}", qrUrl)
+    .replace("{edit}", editUrl);
+  const waShare = `https://wa.me/?text=${encodeURIComponent(message)}`;
+  const waClient = whatsapp ? waLink(whatsapp, message) : "";
 
   async function handleCopy(text: string, kind: "page" | "edit") {
     if (!origin) return;
@@ -145,13 +153,24 @@ export default function ShareBox({
             {d.sbEditNote}
           </p>
           <div className="flex flex-wrap gap-2">
+            {waClient && (
+              <a
+                href={waClient}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-emerald-500/20 transition hover:bg-[#1fb958]"
+              >
+                <WhatsAppIcon className="h-4 w-4" />
+                {d.sbSendClient}
+              </a>
+            )}
             <a
               href={waShare}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-emerald-500/20 transition hover:bg-[#1fb958]"
+              className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-800 transition hover:bg-emerald-100"
             >
-              <WhatsAppIcon className="h-4 w-4" />
+              <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
               {d.sbWa}
             </a>
             <a
@@ -162,6 +181,13 @@ export default function ShareBox({
             >
               <ExternalIcon className="h-4 w-4" />
               {d.sbPreview}
+            </a>
+            <a
+              href={`/admin/${slug}/pack`}
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+            >
+              <QrIcon className="h-4 w-4" />
+              {d.sbPack}
             </a>
           </div>
         </div>
