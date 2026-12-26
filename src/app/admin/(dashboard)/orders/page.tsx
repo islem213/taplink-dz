@@ -81,7 +81,7 @@ export default async function AdminOrdersPage() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="truncate text-[15px] font-extrabold text-slate-900">
+                      <h2 dir="auto" className="break-words text-[15px] font-extrabold text-slate-900">
                         {order.name}
                       </h2>
                       <span
@@ -111,7 +111,9 @@ export default async function AdminOrdersPage() {
                     {order.phone}
                   </span>
                   {order.city && (
-                    <span className="text-slate-500">{order.city}</span>
+                    <span dir="auto" className="text-slate-500">
+                      {order.city}
+                    </span>
                   )}
                 </div>
 

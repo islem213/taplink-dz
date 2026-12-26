@@ -38,7 +38,7 @@ function dateFormat(lang: Lang) {
   });
 }
 
-function targetLabel(target: TrackTarget, client: Client | undefined, d: Dict, lang: Lang): string {
+function targetLabel(target: TrackTarget, client: Client | undefined, d: Dict): string {
   if (target.startsWith("link:")) {
     const index = Number(target.slice(5));
     const custom = client?.links[index]?.label;
@@ -130,7 +130,7 @@ export default async function StatsCard({
             className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3.5"
           >
             <p className="min-w-0 truncate text-[13px] font-bold text-slate-600">
-              {targetLabel(target, client, d, lang)}
+              {targetLabel(target, client, d)}
             </p>
             <p className="text-xl font-extrabold leading-tight text-slate-900">
               {stats.clicks[target] ?? 0}

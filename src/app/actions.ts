@@ -379,7 +379,6 @@ export async function setOrderStatusAction(fd: FormData): Promise<void> {
       console.error("Order status error:", err);
     }
   }
-  redirect("/admin/orders");
 }
 
 /** Deletes one saved order request (admin only). */
@@ -395,7 +394,6 @@ export async function deleteOrderAction(fd: FormData): Promise<void> {
       console.error("Order delete error:", err);
     }
   }
-  redirect("/admin/orders");
 }
 
 export async function deleteClientAction(fd: FormData): Promise<void> {

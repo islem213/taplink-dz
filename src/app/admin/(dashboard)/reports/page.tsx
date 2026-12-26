@@ -96,7 +96,7 @@ export default async function ReportsPage({ searchParams }: Props) {
                 className={`${cardClass} flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5`}
               >
                 <div className="min-w-0">
-                  <h2 className="truncate text-[15px] font-extrabold text-slate-900">
+                  <h2 dir="auto" className="break-words text-[15px] font-extrabold text-slate-900">
                     {client.name}
                   </h2>
                   <p dir="ltr" className="mt-0.5 text-xs font-semibold text-emerald-700">

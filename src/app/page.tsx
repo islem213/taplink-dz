@@ -42,7 +42,6 @@ import { cardOrderMessage } from "@/lib/order";
 import { formatAmount, formatPrice, PRICING } from "@/lib/pricing";
 import {
   PROOF_GUARANTEES,
-  PROOF_QUOTES,
   proofPhotos,
   proofVideoUrl,
   type ProofGuarantee,
@@ -122,17 +121,11 @@ const FAQS: { q: DictKey; a: DictKey }[] = [
   { q: "faq7Q", a: "faq7A" },
 ];
 
-const PROOF_ICONS: Record<ProofGuarantee["key"], IconType> = {
-  delivery: TruckIcon,
-  payment: WalletIcon,
-  replace: ShieldIcon,
-};
-
 /** Visual tap demo shown when no proof video or photos are set. */
 function TapDemo({ lang }: { lang: Lang }) {
   const d = getDict(lang);
   return (
-    <div className="relative flex min-h-[300px] flex-col items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-900 via-slate-950 to-teal-900 px-6 py-10 text-center text-white">
+    <div className="relative flex min-h-[300px] w-full flex-col items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-900 via-slate-950 to-teal-900 px-6 py-10 text-center text-white">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.12)_1px,transparent_0)] [background-size:20px_20px]"
@@ -170,6 +163,12 @@ function TapDemo({ lang }: { lang: Lang }) {
     </div>
   );
 }
+
+const PROOF_ICONS: Record<ProofGuarantee["key"], IconType> = {
+  delivery: TruckIcon,
+  payment: WalletIcon,
+  replace: ShieldIcon,
+};
 
 const BTN_PRIMARY =
   "inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-6 py-3.5 text-[15px] font-extrabold text-white shadow-lg shadow-emerald-900/20 transition hover:bg-emerald-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/30";
@@ -466,14 +465,14 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Proof: media, local quotes and guarantees */}
+        {/* Proof: optional tap demo media */}
         <section
           id="preuves"
           className="scroll-mt-24 border-t border-slate-900/5 bg-[#f7f6f2] py-16 sm:py-24"
         >
           <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
             <div className="mx-auto max-w-2xl text-center">
-              <h2 className="text-2xl font-black tracking-tight text-slate-950 sm:text-3xl lg:text-[2.1rem]">
+              <h2 className="text-balance text-2xl font-black tracking-tight text-slate-950 sm:text-3xl lg:text-[2.1rem]">
                 {d.pfTitle}
               </h2>
               <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">
@@ -481,64 +480,39 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <div className="mt-10 grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
-              <div className="rounded-3xl border border-slate-900/5 bg-white p-4 shadow-[0_25px_60px_-40px_rgba(15,23,42,0.5)] sm:p-5">
-                {proofVideo ? (
-                  <>
-                    <h3 className="mb-3 text-sm font-extrabold text-slate-900">
-                      {d.pfVideoTitle}
-                    </h3>
-                    <video
-                      src={proofVideo}
-                      poster={proofPics[0]}
-                      controls
-                      playsInline
-                      preload="metadata"
-                      className="aspect-[4/5] w-full rounded-2xl bg-slate-950 object-cover"
+            <div className="mx-auto mt-10 w-full max-w-2xl rounded-3xl border border-slate-900/5 bg-white p-4 shadow-[0_25px_60px_-40px_rgba(15,23,42,0.5)] sm:p-5">
+              {proofVideo && (
+                <div className={proofPics.length > 0 ? "mb-3" : undefined}>
+                  <h3 className="mb-3 text-center text-sm font-extrabold text-slate-900">
+                    {d.pfVideoTitle}
+                  </h3>
+                  <video
+                    src={proofVideo}
+                    poster={proofPics[0]}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="mx-auto aspect-[4/5] w-full max-w-[360px] rounded-2xl bg-slate-950 object-cover"
+                  />
+                </div>
+              )}
+              {proofPics.length > 0 ? (
+                <div className="grid grid-cols-3 gap-2">
+                  {proofPics.map((photo, index) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={photo}
+                      src={photo}
+                      alt={`${d.pfTitle} ${index + 1}`}
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-[4/5] w-full rounded-2xl object-cover"
                     />
-                  </>
-                ) : proofPics.length > 0 ? (
-                  <div className="grid grid-cols-3 gap-2">
-                    {proofPics.map((photo, index) => (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        key={photo}
-                        src={photo}
-                        alt={`${d.pfTitle} ${index + 1}`}
-                        loading="lazy"
-                        decoding="async"
-                        className="aspect-square w-full rounded-2xl object-cover"
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <TapDemo lang={lang} />
-                )}
-              </div>
-
-              <div>
-                <h3 className="text-sm font-extrabold text-slate-900">
-                  {d.pfQuotesTitle}
-                </h3>
-                <div className="mt-3 space-y-3">
-                  {PROOF_QUOTES.map((quote) => (
-                    <blockquote
-                      key={quote.name}
-                      className="rounded-2xl border border-slate-900/5 bg-white p-5 shadow-sm"
-                    >
-                      <p className="text-sm leading-7 text-slate-700">
-                        “{quote.text[lang]}”
-                      </p>
-                      <footer className="mt-3 text-xs font-extrabold text-slate-900">
-                        {quote.name}{" "}
-                        <span className="font-semibold text-slate-500">
-                          · {quote.city}
-                        </span>
-                      </footer>
-                    </blockquote>
                   ))}
                 </div>
-              </div>
+              ) : !proofVideo ? (
+                <TapDemo lang={lang} />
+              ) : null}
             </div>
 
             <div className="mt-5 grid gap-4 sm:grid-cols-3">

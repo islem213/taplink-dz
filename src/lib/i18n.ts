@@ -486,7 +486,7 @@ const ar = {
   aoCreate: "إنشاء صفحة",
   aoCreateHint: "إنشاء صفحة عميل من هذا الطلب",
   aoConverted: "الصفحة: {slug}",
-  aoCount: "{n} طلب جديد",
+  aoCount: "{n} بانتظار المعالجة",
   aoLoadError: "تعذر تحميل الطلبات.",
   aoWaGreeting: "مرحباً {name}، بخصوص طلبك لبطاقة TapLink DZ:",
 
@@ -531,9 +531,8 @@ const ar = {
   llMapShow: "عرض الخريطة",
 
   // Homepage proof
-  pfTitle: "لماذا يثق بنا المهنيون؟",
-  pfSub: "أعمال حقيقية وضمانات واضحة قبل الطلب.",
-  pfQuotesTitle: "آراء عملائنا",
+  pfTitle: "البطاقة أثناء الاستعمال",
+  pfSub: "قرّب هاتفك من البطاقة، وتعرّف على التزاماتنا قبل الطلب.",
   pfVideoTitle: "شاهد البطاقة أثناء الاستعمال",
   pfTapHint: "قرّب الهاتف من البطاقة، وتُفتح الصفحة فوراً.",
   pfTapLabel: "لمسة واحدة",
@@ -1031,7 +1030,7 @@ const fr: typeof ar = {
   aoCreate: "Créer la page",
   aoCreateHint: "Créer une page client depuis cette demande",
   aoConverted: "Page : {slug}",
-  aoCount: "{n} nouvelle(s) demande(s)",
+  aoCount: "{n} à traiter",
   aoLoadError: "Impossible de charger les demandes.",
   aoWaGreeting: "Bonjour {name}, au sujet de votre demande de carte TapLink DZ :",
 
@@ -1076,9 +1075,8 @@ const fr: typeof ar = {
   llMapShow: "Afficher la carte",
 
   // Homepage proof
-  pfTitle: "Pourquoi les professionnels nous font confiance ?",
-  pfSub: "Des réalisations réelles et des garanties claires avant de commander.",
-  pfQuotesTitle: "Avis de nos clients",
+  pfTitle: "La carte en action",
+  pfSub: "Approchez votre téléphone de la carte, et découvrez nos engagements avant de commander.",
   pfVideoTitle: "Voyez la carte en action",
   pfTapHint: "Approchez le téléphone : la page s'ouvre immédiatement.",
   pfTapLabel: "Un seul geste",

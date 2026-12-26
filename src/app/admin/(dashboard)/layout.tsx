@@ -50,7 +50,7 @@ export default async function AdminLayout({
               </span>
             </span>
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex max-w-full flex-wrap items-center gap-1.5 sm:gap-2">
             <LangToggle lang={lang} />
             <Link href="/admin/orders" className={btnGhost}>
               <ContactIcon className="h-4 w-4" />
